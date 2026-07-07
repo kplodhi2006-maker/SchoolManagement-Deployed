@@ -1,0 +1,89 @@
+<div class="top-bar" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+    <h2>Subject Management</h2>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add New Subject</button>
+</div>
+
+<div class="data-table">
+    <table><thead><tr><th>Subject Code</th><th>Subject Name</th><th>Type</th><th>Max Theory</th><th>Max Practical</th><th>Classes</th><th>Teachers</th><th>Actions</th></tr></thead>
+    <tbody id="subjectsList"></tbody>
+    </table>
+</div>
+
+<div id="subjectModal" class="modal">
+    <div class="modal-content"><h2 id="modalTitle">Add Subject</h2>
+        <form id="subjectForm">
+            <input type="hidden" id="subjectId">
+            <div class="form-group"><label>Subject Name</label><input type="text" id="name" required></div>
+            <div class="form-group"><label>Subject Code</label><input type="text" id="code" required></div>
+            <div class="form-group"><label>Type</label><select id="type"><option value="Theory">Theory</option><option value="Practical">Practical</option><option value="Both">Both</option></select></div>
+            <div class="form-group"><label>Max Theory Marks</label><input type="number" id="maxTheoryMarks" value="100"></div>
+            <div class="form-group"><label>Max Practical Marks</label><input type="number" id="maxPracticalMarks" value="50"></div>
+            <div class="form-group"><label>Classes (Select multiple)</label><select id="classes" multiple size="5">
+                <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                <% for(let i=1; i<=12; i++){ %><option value="<%= i %>">Class <%= i %></option><% } %>
+            </select></div>
+            <button type="submit" class="btn btn-primary">Save Subject</button>
+            <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+async function loadSubjects() {
+    const response = await authFetch('/admin/api/subjects');
+    if(response && response.ok){
+        const subjects = await response.json();
+        const tbody = document.getElementById('subjectsList');
+        tbody.innerHTML = '';
+        subjects.forEach(s => {
+            tbody.innerHTML += `<tr>
+                <td>${s.code}</td><td>${s.name}</td><td>${s.type}</td>
+                <td>${s.maxTheoryMarks}</td><td>${s.maxPracticalMarks}</td>
+                <td>${s.classes?.join(', ') || '-'}</td>
+                <td>${s.teachers?.map(t => t.name).join(', ') || '-'}</td>
+                <td><button class="btn-sm btn-primary" onclick="editSubject('${s._id}')">Edit</button>
+                <button class="btn-sm btn-danger" onclick="deleteSubject('${s._id}')">Delete</button></td>
+            </tr>`;
+        });
+    }
+}
+
+async function saveSubject(event) {
+    event.preventDefault();
+    const id = document.getElementById('subjectId').value;
+    const classesSelect = document.getElementById('classes');
+    const classes = Array.from(classesSelect.selectedOptions).map(opt => opt.value);
+    
+    const data = {
+        name: document.getElementById('name').value,
+        code: document.getElementById('code').value,
+        type: document.getElementById('type').value,
+        maxTheoryMarks: parseInt(document.getElementById('maxTheoryMarks').value),
+        maxPracticalMarks: parseInt(document.getElementById('maxPracticalMarks').value),
+        classes
+    };
+    
+    const url = id ? `/admin/api/subjects/${id}` : '/admin/api/subjects/add';
+    const method = id ? 'PUT' : 'POST';
+    const response = await authFetch(url, { method, body: JSON.stringify(data) });
+    
+    if(response && response.ok){
+        showAlert('Subject saved!', 'success');
+        closeModal();
+        loadSubjects();
+    }
+}
+
+async function deleteSubject(id) {
+    if(confirm('Delete this subject? It may affect existing results.')){
+        const response = await authFetch(`/admin/api/subjects/${id}`, { method: 'DELETE' });
+        if(response && response.ok){
+            showAlert('Subject deleted!', 'success');
+            loadSubjects();
+        }
+    }
+}
+
+document.getElementById('subjectForm').addEventListener('submit', saveSubject);
+loadSubjects();
+</script>

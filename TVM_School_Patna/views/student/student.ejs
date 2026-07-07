@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title || 'Student Panel' %></title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    display:flex;
+    background:#f4f6f9;
+}
+
+.sidebar{
+    width:250px;
+    min-height:100vh;
+    background:#1e3a8a;
+    color:white;
+}
+
+.logo{
+    padding:20px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    border-bottom:1px solid rgba(255,255,255,.2);
+}
+
+.sidebar ul{
+    list-style:none;
+}
+
+.sidebar ul li a{
+    display:block;
+    padding:15px 20px;
+    color:white;
+    text-decoration:none;
+}
+
+.sidebar ul li a:hover{
+    background:#2563eb;
+}
+
+.main{
+    flex:1;
+}
+
+.topbar{
+    background:white;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+.content{
+    padding:30px;
+}
+
+.logout-btn{
+    background:red;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:5px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+        Student Panel
+    </div>
+
+    <ul>
+        <li><a href="/student/dashboard">🏠 Dashboard</a></li>
+        <li><a href="/student/profile">👤 My Profile</a></li>
+        <li><a href="/student/attendance">📅 Attendance</a></li>
+        <li><a href="/student/results">📊 Results</a></li>
+        <li><a href="/student/fees">💰 Fees</a></li>
+        <li><a href="/student/notices">📢 Notices</a></li>
+    </ul>
+
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <h2><%= pageTitle %></h2>
+
+        <button class="logout-btn" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <div class="content">
+        <%- body %>
+    </div>
+
+</div>
+
+<script>
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href="/login";
+}
+</script>
+
+</body>
+</html>

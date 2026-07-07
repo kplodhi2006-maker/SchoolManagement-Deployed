@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - Complete</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .header h1 { font-size: 24px; }
+        .header-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s ease; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a67d8; transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; transform: translateY(-2px); }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; transform: translateY(-2px); }
+        .btn-info { background: #3b82f6; color: white; }
+        .btn-info:hover { background: #2563eb; transform: translateY(-2px); }
+        .btn-purple { background: #8b5cf6; color: white; }
+        .btn-purple:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-pink { background: #ec4899; color: white; }
+        .btn-pink:hover { background: #db2777; transform: translateY(-2px); }
+        .btn-sm { padding: 5px 10px; font-size: 11px; margin: 2px; }
+        .btn-xs { padding: 3px 8px; font-size: 10px; margin: 1px; }
+        
+        .search-section { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .search-title { font-size: 18px; margin-bottom: 15px; color: #333; border-left: 4px solid #667eea; padding-left: 15px; }
+        .search-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #555; }
+        .filter-group input, .filter-group select { padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .filter-group input:focus, .filter-group select:focus { outline: none; border-color: #667eea; }
+        .search-buttons { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+        
+        .table-container { background: white; border-radius: 15px; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f8fafc; padding: 12px 10px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+        td { padding: 10px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+        tr:hover { background: #f8fafc; }
+        .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-transferred { background: #fef3c7; color: #92400e; }
+        .status-dropped { background: #fee2e2; color: #991b1b; }
+        .status-passed { background: #dbeafe; color: #1e40af; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 95%; max-width: 900px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .modal-header h2 { color: #333; font-size: 20px; }
+        .close-modal { background: none; border: none; font-size: 28px; cursor: pointer; color: #999; }
+        .close-modal:hover { color: #333; }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .full-width { grid-column: span 2; }
+        .form-buttons { grid-column: span 2; display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; flex-wrap: wrap; }
+        
+        .details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .detail-item { padding: 8px 12px; background: #f8fafc; border-radius: 8px; }
+        .detail-item label { font-size: 11px; color: #666; display: block; }
+        .detail-item value { font-size: 14px; font-weight: 600; color: #333; display: block; margin-top: 3px; }
+        .credentials { background: #dbeafe; border-left: 4px solid #3b82f6; padding: 15px; margin-top: 15px; border-radius: 8px; }
+        
+        .alert { position: fixed; top: 20px; right: 20px; padding: 15px 20px; border-radius: 10px; z-index: 1100; animation: slideIn 0.3s ease; max-width: 400px; }
+        .alert.success { background: #10b981; color: white; }
+        .alert.error { background: #ef4444; color: white; }
+        .alert.info { background: #3b82f6; color: white; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .tab-btn.active { background: #667eea; color: white; border-color: #667eea; }
+        .tab-btn:hover:not(.active) { background: #f1f5f9; }
+        
+        .history-list { max-height: 300px; overflow-y: auto; }
+        .history-item { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; }
+        .history-item:last-child { border-bottom: none; }
+        
+        .loading-spinner { text-align: center; padding: 20px; }
+        .loading-spinner::after { content: "⏳"; font-size: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .details-grid { grid-template-columns: 1fr; } .header { flex-direction: column; align-items: stretch; } .header-buttons { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Student Management System</h1>
+            <div class="header-buttons">
+                <button class="btn btn-success" onclick="showAddStudentForm()">➕ Add Student</button>
+                <button class="btn btn-primary" onclick="showBulkPromotion()">📈 Class Transfer</button>
+                <button class="btn btn-warning" onclick="showBatchTransfer()">📦 Batch Transfer</button>
+                <button class="btn btn-info" onclick="regenerateRollNumbers()">🔢 Regenerate Roll</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('all', this)">📋 All Students</button>
+            <button class="tab-btn" onclick="switchTab('active', this)">✅ Active</button>
+            <button class="tab-btn" onclick="switchTab('transferred', this)">🔄 Transferred</button>
+            <button class="tab-btn" onclick="switchTab('dropped', this)">❌ Dropped</button>
+            <button class="tab-btn" onclick="switchTab('passed', this)">🎓 Passed Out</button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-title">🔍 Search & Filter</div>
+            <div class="search-filters">
+                <div class="filter-group"><label>Search</label><input type="text" id="searchInput" placeholder="Name, Roll No, Unique ID..."></div>
+                <div class="filter-group"><label>Class</label>
+                    <select id="filterClass">
+                        <option value="">All</option>
+                        <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                        <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                        <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                    </select>
+                </div>
+                <div class="filter-group"><label>Section</label>
+                    <select id="filterSection"><option value="">All</option>
+                        <option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option>
+                        <option value="E">E</option><option value="F">F</option>
+                    </select>
+                </div>
+                <div class="filter-group"><label>Batch</label>
+                    <input type="text" id="filterBatch" placeholder="e.g., 2025-26" value="2025-26">
+                </div>
+                <div class="filter-group"><label>Status</label>
+                    <select id="filterStatus"><option value="">All</option>
+                        <option value="Active">Active</option>
+                        <option value="Transferred">Transferred</option>
+                        <option value="Dropped">Dropped</option>
+                        <option value="Passed Out">Passed Out</option>
+                    </select>
+                </div>
+                <div class="search-buttons">
+                    <button class="btn btn-primary" onclick="searchStudents()">🔍 Search</button>
+                    <button class="btn btn-warning" onclick="resetSearch()">🔄 Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Unique ID</th><th>Roll No</th><th>Name</th>
+                        <th>Father</th><th>Class</th><th>Section</th><th>Batch</th>
+                        <th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    <tr><td colspan="9" style="text-align: center;"><span class="loading-spinner"></span> Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Student</h2>
+                <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+            </div>
+            <form id="studentForm" onsubmit="event.preventDefault(); saveStudent();">
+                <input type="hidden" id="studentId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Student Name *</label><input type="text" id="name" required></div>
+                    <div class="form-group"><label>Father Name *</label><input type="text" id="fatherName" required></div>
+                    <div class="form-group"><label>Mother Name *</label><input type="text" id="motherName" required></div>
+                    <div class="form-group"><label>Date of Birth *</label><input type="date" id="dateOfBirth" required></div>
+                    <div class="form-group"><label>Gender</label>
+                        <select id="gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+                    </div>
+                    <div class="form-group"><label>Aadhar Card</label><input type="text" id="aadharCard"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="phone"></div>
+                    <div class="form-group"><label>Father Phone *</label><input type="tel" id="parentPhone" required></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="email" required></div>
+                    <div class="form-group"><label>Roll Number *</label><input type="text" id="rollNumber" required></div>
+                    <div class="form-group"><label>Class *</label>
+                        <select id="class" required>
+                            <option value="">Select</option>
+                            <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                            <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Section *</label>
+                        <select id="section" required>
+                            <option value="">Select</option>
+                            <option value="A">A</option><option value="B">B</option>
+                            <option value="C">C</option><option value="D">D</option>
+                            <option value="E">E</option><option value="F">F</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Batch *</label>
+                        <input type="text" id="batch" placeholder="e.g., 2025-26" value="2025-26">
+                    </div>
+                    <div class="form-group full-width"><label>Address</label><textarea id="address" rows="2"></textarea></div>
+                </div>
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('studentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">💾 Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Student Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📄 Student Full Details</h2>
+                <button class="close-modal" onclick="closeModal('detailsModal')">&times;</button>
+            </div>
+            <div id="studentDetails"></div>
+            <div class="form-buttons">
+                <button class="btn btn-primary" onclick="closeModal('detailsModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Promotion Modal -->
+    <div id="bulkPromotionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📈 Bulk Promotion / Class Transfer</h2>
+                <button class="close-modal" onclick="closeModal('bulkPromotionModal')">&times;</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>From Class *</label>
+                    <select id="promoteFromClass" required>
+                        <option value="">Select</option>
+                        <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                        <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                        <option value="10">10</option><option value="11">11</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>From Section</label>
+                    <select id="promoteFromSection"><option value="">All</option>
+                        <option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>To Class *</label>
+                    <select id="promoteToClass" required>
+                        <option value="">Select</option>
+                        <option value="UKG">UKG</option>
+                        <option value="1">1</option><option value="2">2</option>
+                        <option value="3">3</option><option value="4">4</option>
+                        <option value="5">5</option><option value="6">6</option>
+                        <option value="7">7</option><option value="8">8</option>
+                        <option value="9">9</option><option value="10">10</option>
+                        <option value="11">11</option><option value="12">12</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>To Section</label>
+                    <select id="promoteToSection"><option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="form-group full-width"><label>New Batch</label>
+                    <input type="text" id="promoteBatch" placeholder="e.g., 2025-26" value="2025-26">
+                </div>
+                <div class="form-buttons">
+                    <button class="btn btn-danger" onclick="closeModal('bulkPromotionModal')">Cancel</button>
+                    <button class="btn btn-success" onclick="executeBulkPromotion()">🚀 Promote Students</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Transfer Modal -->
+    <div id="batchTransferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 Batch Transfer</h2>
+                <button class="close-modal" onclick="closeModal('batchTransferModal')">&times;</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>From Batch *</label>
+                    <input type="text" id="transferFromBatch" placeholder="e.g., 2024-25" required>
+                </div>
+                <div class="form-group"><label>To Batch *</label>
+                    <input type="text" id="transferToBatch" placeholder="e.g., 2025-26" required>
+                </div>
+                <div class="form-group"><label>Class</label>
+                    <select id="transferClass"><option value="">All Classes</option>
+                        <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                        <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                        <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Section</label>
+                    <select id="transferSection"><option value="">All</option>
+                        <option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn btn-danger" onclick="closeModal('batchTransferModal')">Cancel</button>
+                    <button class="btn btn-success" onclick="executeBatchTransfer()">🔄 Transfer Batch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Promotion / TC / Dropout / Passout Modal -->
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="actionModalTitle">Action</h2>
+                <button class="close-modal" onclick="closeModal('actionModal')">&times;</button>
+            </div>
+            <input type="hidden" id="actionStudentId">
+            <input type="hidden" id="actionType">
+            <div id="actionContent"></div>
+            <div class="form-buttons">
+                <button class="btn btn-danger" onclick="closeModal('actionModal')">Cancel</button>
+                <button class="btn btn-success" id="actionExecuteBtn" onclick="executeAction()">✅ Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ CONFIG ============
+        const API_BASE = '/admin/api/students';
+        let currentFilter = 'all';
+
+        // ============ AUTH ============
+        function getAuthToken() { return localStorage.getItem('token'); }
+
+        async function authFetch(url, options = {}) {
+            const token = getAuthToken();
+            if (!token) { 
+                showAlert('Please login first', 'error');
+                setTimeout(() => window.location.href = '/login', 1500);
+                return null; 
+            }
+            const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers };
+            try {
+                const response = await fetch(url, { ...options, headers });
+                if (response.status === 401) { 
+                    localStorage.removeItem('token'); 
+                    showAlert('Session expired. Please login again.', 'error');
+                    setTimeout(() => window.location.href = '/login', 1500);
+                    return null; 
+                }
+                return response;
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showAlert('Network error! Please check your connection.', 'error');
+                return null;
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.innerHTML = message;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 4000);
+        }
+
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+        }
+
+        // ============ TAB SWITCH ============
+        function switchTab(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('filterStatus').value = filter === 'all' ? '' : filter === 'active' ? 'Active' : filter === 'transferred' ? 'Transferred' : filter === 'dropped' ? 'Dropped' : filter === 'passed' ? 'Passed Out' : '';
+            searchStudents();
+        }
+
+        // ============ STUDENT CRUD ============
+        async function loadStudents() {
+            try {
+                const response = await authFetch(API_BASE);
+                if (response && response.ok) {
+                    const students = await response.json();
+                    displayStudents(students);
+                }
+            } catch (error) {
+                console.error('Load students error:', error);
+                showAlert('Failed to load students', 'error');
+            }
+        }
+
+        function displayStudents(students) {
+            const tbody = document.getElementById('studentsTableBody');
+            if (!students || students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 30px;">📭 No students found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            students.forEach(s => {
+                const statusClass = s.status === 'Active' ? 'status-active' : s.status === 'Transferred' ? 'status-transferred' : s.status === 'Dropped' ? 'status-dropped' : 'status-passed';
+                const statusDisplay = s.status || 'Active';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${s.uniqueId || '-'}</strong></td>
+                        <td>${s.rollNumber || '-'}</td>
+                        <td>${s.name || '-'}</td>
+                        <td>${s.fatherName || '-'}</td>
+                        <td>${s.class || '-'}</td>
+                        <td>${s.section || '-'}</td>
+                        <td>${s.batch || '-'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusDisplay}</span></td>
+                        <td>
+                            <button class="btn btn-info btn-xs" onclick="viewStudent('${s._id}')" title="View Details">👁️</button>
+                            <button class="btn btn-warning btn-xs" onclick="editStudent('${s._id}')" title="Edit">✏️</button>
+                            <button class="btn btn-success btn-xs" onclick="promoteStudent('${s._id}')" title="Promote">⬆️</button>
+                            <button class="btn btn-primary btn-xs" onclick="transferStudent('${s._id}')" title="Transfer">🔄</button>
+                            <button class="btn btn-pink btn-xs" onclick="showAction('${s._id}','tc')" title="TC">📄</button>
+                            <button class="btn btn-danger btn-xs" onclick="showAction('${s._id}','dropout')" title="Dropout">❌</button>
+                            <button class="btn btn-purple btn-xs" onclick="showAction('${s._id}','passout')" title="Passout">🎓</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function searchStudents() {
+            const search = document.getElementById('searchInput').value.trim();
+            const classFilter = document.getElementById('filterClass').value;
+            const sectionFilter = document.getElementById('filterSection').value;
+            const batchFilter = document.getElementById('filterBatch').value.trim();
+            const statusFilter = document.getElementById('filterStatus').value;
+            
+            let url = `${API_BASE}/search?`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (classFilter) url += `class=${classFilter}&`;
+            if (sectionFilter) url += `section=${sectionFilter}&`;
+            if (batchFilter) url += `batch=${batchFilter}&`;
+            if (statusFilter) url += `status=${statusFilter}`;
+            
+            try {
+                const response = await authFetch(url);
+                if (response && response.ok) {
+                    const students = await response.json();
+                    displayStudents(students);
+                    showAlert(`Found ${students.length} students`, 'info');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                showAlert('Search failed', 'error');
+            }
+        }
+
+        function resetSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterClass').value = '';
+            document.getElementById('filterSection').value = '';
+            document.getElementById('filterBatch').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.tab-btn:first-child').classList.add('active');
+            currentFilter = 'all';
+            loadStudents();
+            showAlert('Filters reset', 'info');
+        }
+
+        // ============ ADD/EDIT STUDENT ============
+        function showAddStudentForm() {
+            document.getElementById('modalTitle').innerText = 'Add New Student';
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentModal').style.display = 'flex';
+        }
+
+        async function editStudent(id) {
+            try {
+                const response = await authFetch(`${API_BASE}/${id}`);
+                if (!response || !response.ok) throw new Error('Failed to load');
+                const s = await response.json();
+                
+                document.getElementById('modalTitle').innerText = 'Edit Student';
+                document.getElementById('studentId').value = s._id;
+                document.getElementById('name').value = s.name || '';
+                document.getElementById('fatherName').value = s.fatherName || '';
+                document.getElementById('motherName').value = s.motherName || '';
+                document.getElementById('gender').value = s.gender || 'Male';
+                if (s.dateOfBirth) {
+                    const date = new Date(s.dateOfBirth);
+                    document.getElementById('dateOfBirth').value = date.toISOString().split('T')[0];
+                }
+                document.getElementById('aadharCard').value = s.aadharCard || '';
+                document.getElementById('phone').value = s.phone || '';
+                document.getElementById('parentPhone').value = s.parentPhone || '';
+                document.getElementById('email').value = s.email || '';
+                document.getElementById('rollNumber').value = s.rollNumber || '';
+                document.getElementById('class').value = s.class || '';
+                document.getElementById('section').value = s.section || '';
+                document.getElementById('batch').value = s.batch || '2025-26';
+                document.getElementById('address').value = s.address || '';
+                
+                document.getElementById('studentModal').style.display = 'flex';
+            } catch (error) {
+                showAlert('Failed to load student data', 'error');
+            }
+        }
+
+        async function saveStudent() {
+            const studentId = document.getElementById('studentId').value;
+            const data = {
+                name: document.getElementById('name').value.trim(),
+                fatherName: document.getElementById('fatherName').value.trim(),
+                motherName: document.getElementById('motherName').value.trim(),
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                gender: document.getElementById('gender').value,
+                aadharCard: document.getElementById('aadharCard').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                parentPhone: document.getElementById('parentPhone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                rollNumber: document.getElementById('rollNumber').value.trim(),
+                class: document.getElementById('class').value,
+                section: document.getElementById('section').value,
+                batch: document.getElementById('batch').value.trim() || '2025-26',
+                address: document.getElementById('address').value.trim()
+            };
+            
+            // Validation
+            if (!data.name || !data.fatherName || !data.motherName || !data.dateOfBirth || 
+                !data.email || !data.parentPhone || !data.rollNumber || !data.class || !data.section) {
+                showAlert('Please fill all required fields!', 'error');
+                return;
+            }
+            
+            const url = studentId ? `${API_BASE}/${studentId}` : `${API_BASE}/add`;
+            const method = studentId ? 'PUT' : 'POST';
+            
+            try {
+                const response = await authFetch(url, { method, body: JSON.stringify(data) });
+                if (!response) return;
+                const result = await response.json();
+                
+                if (result.success || result.student) {
+                    if (result.credentials) {
+                        alert(`✅ Student Added Successfully!\n\n🔑 Unique ID: ${result.credentials.uniqueId}\n🔒 Password: ${result.credentials.password}\n\n⚠️ Please save these credentials!`);
+                    } else {
+                        showAlert('Student saved successfully!', 'success');
+                    }
+                    closeModal('studentModal');
+                    loadStudents();
+                } else {
+                    showAlert(result.message || 'Operation failed', 'error');
+                }
+            } catch (error) {
+                console.error("Save error:", error);
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ VIEW STUDENT ============
+        async function viewStudent(id) {
+            try {
+                const response = await authFetch(`${API_BASE}/${id}`);
+                if (!response || !response.ok) throw new Error('Failed to load');
+                const s = await response.json();
+                
+                document.getElementById('studentDetails').innerHTML = `
+                    <div class="details-grid">
+                        <div class="detail-item"><label>🆔 Unique ID</label><value><strong>${s.uniqueId || '-'}</strong></value></div>
+                        <div class="detail-item"><label>🔢 Roll Number</label><value>${s.rollNumber || '-'}</value></div>
+                        <div class="detail-item"><label>📛 Student Name</label><value>${s.name || '-'}</value></div>
+                        <div class="detail-item"><label>👨 Father</label><value>${s.fatherName || '-'}</value></div>
+                        <div class="detail-item"><label>👩 Mother</label><value>${s.motherName || '-'}</value></div>
+                        <div class="detail-item"><label>🎂 DOB</label><value>${s.dateOfBirth ? new Date(s.dateOfBirth).toLocaleDateString() : '-'}</value></div>
+                        <div class="detail-item"><label>⚥ Gender</label><value>${s.gender || '-'}</value></div>
+                        <div class="detail-item"><label>📞 Phone</label><value>${s.phone || '-'}</value></div>
+                        <div class="detail-item"><label>📞 Father Phone</label><value>${s.parentPhone || '-'}</value></div>
+                        <div class="detail-item"><label>📧 Email</label><value>${s.email || '-'}</value></div>
+                        <div class="detail-item"><label>🪪 Aadhaar</label><value>${s.aadharCard || '-'}</value></div>
+                        <div class="detail-item"><label>📚 Class</label><value>${s.class || '-'}</value></div>
+                        <div class="detail-item"><label>📖 Section</label><value>${s.section || '-'}</value></div>
+                        <div class="detail-item"><label>📦 Batch</label><value>${s.batch || '-'}</value></div>
+                        <div class="detail-item"><label>📊 Status</label><value><span class="status-badge ${s.status === 'Active' ? 'status-active' : s.status === 'Transferred' ? 'status-transferred' : s.status === 'Dropped' ? 'status-dropped' : 'status-passed'}">${s.status || 'Active'}</span></value></div>
+                        <div class="detail-item"><label>🏠 Address</label><value>${s.address || '-'}</value></div>
+                    </div>
+                    ${s.classHistory && s.classHistory.length > 0 ? `
+                    <div style="margin-top:15px;">
+                        <h4>📜 Promotion History</h4>
+                        <div class="history-list">
+                            ${s.classHistory.map(h => `
+                                <div class="history-item">
+                                    <span>${h.class} - ${h.section} (${h.batch || 'N/A'})</span>
+                                    <span>Roll: ${h.rollNumber} | ${new Date(h.promotedOn).toLocaleDateString()}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>` : ''}
+                    ${s.plainPassword ? `
+                    <div class="credentials">
+                        <h4>🔐 Login Credentials</h4>
+                        <p><strong>Unique ID:</strong> ${s.uniqueId}</p>
+                        <p><strong>Password:</strong> ${s.plainPassword}</p>
+                    </div>` : ''}
+                `;
+                document.getElementById('detailsModal').style.display = 'flex';
+            } catch (error) {
+                showAlert('Failed to load student details', 'error');
+            }
+        }
+
+        // ============ PROMOTION ============
+        function promoteStudent(id) {
+            document.getElementById('actionStudentId').value = id;
+            document.getElementById('actionType').value = 'promote';
+            document.getElementById('actionModalTitle').innerText = '⬆️ Promote Student';
+            document.getElementById('actionContent').innerHTML = `
+                <div class="form-grid">
+                    <div class="form-group"><label>Promote To Class *</label>
+                        <select id="promoteSingleClass" required>
+                            <option value="">Select</option>
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                            <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Section *</label>
+                        <select id="promoteSingleSection" required>
+                            <option value="A">A</option><option value="B">B</option>
+                            <option value="C">C</option><option value="D">D</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width"><label>New Roll Number (Optional)</label>
+                        <input type="text" id="promoteSingleRoll" placeholder="Leave blank to keep current roll number">
+                    </div>
+                </div>
+                <p style="margin-top:10px;color:#666;font-size:13px;">⚠️ Student will be promoted to the selected class and section. History will be recorded.</p>
+            `;
+            document.getElementById('actionModal').style.display = 'flex';
+        }
+
+        function transferStudent(id) {
+            document.getElementById('actionStudentId').value = id;
+            document.getElementById('actionType').value = 'transfer';
+            document.getElementById('actionModalTitle').innerText = '🔄 Transfer Student';
+            document.getElementById('actionContent').innerHTML = `
+                <div class="form-grid">
+                    <div class="form-group"><label>Transfer To Class *</label>
+                        <select id="transferSingleClass" required>
+                            <option value="">Select</option>
+                            <option value="LKG">LKG</option><option value="UKG">UKG</option>
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                            <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Section *</label>
+                        <select id="transferSingleSection" required>
+                            <option value="A">A</option><option value="B">B</option>
+                            <option value="C">C</option><option value="D">D</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width"><label>Transfer Reason</label>
+                        <input type="text" id="transferReason" placeholder="Reason for transfer (optional)">
+                    </div>
+                </div>
+                <p style="margin-top:10px;color:#666;font-size:13px;">🔄 Student will be transferred to the selected class and section. History will be recorded.</p>
+            `;
+            document.getElementById('actionModal').style.display = 'flex';
+        }
+
+        function showAction(id, type) {
+            document.getElementById('actionStudentId').value = id;
+            document.getElementById('actionType').value = type;
+            const titles = { tc: '📄 Transfer Certificate', dropout: '❌ Dropout Student', passout: '🎓 Pass Out Student' };
+            const contents = { 
+                tc: `<p>Generate Transfer Certificate for this student. Student status will be changed to "Transferred".</p>
+                     <div class="form-group"><label>Reason (Optional)</label><input type="text" id="tcReason" placeholder="Reason for TC"></div>`,
+                dropout: `<p>Mark student as dropped out. Student will be removed from active list.</p>
+                         <div class="form-group"><label>Reason (Optional)</label><input type="text" id="dropoutReason" placeholder="Reason for dropout"></div>`,
+                passout: `<p>Mark student as passed out. Student will be moved to alumni.</p>
+                         <div class="form-group"><label>Passout Year</label><input type="text" id="passoutYear" placeholder="e.g. 2024" value="${new Date().getFullYear()}"></div>`
+            };
+            document.getElementById('actionModalTitle').innerText = titles[type] || 'Action';
+            document.getElementById('actionContent').innerHTML = contents[type] || '';
+            document.getElementById('actionModal').style.display = 'flex';
+        }
+
+        async function executeAction() {
+            const id = document.getElementById('actionStudentId').value;
+            const type = document.getElementById('actionType').value;
+            let data = {};
+            
+            if (type === 'promote') {
+                const newClass = document.getElementById('promoteSingleClass').value;
+                if (!newClass) { showAlert('Please select a class to promote to', 'error'); return; }
+                data = {
+                    newClass: newClass,
+                    newSection: document.getElementById('promoteSingleSection').value,
+                    newRoll: document.getElementById('promoteSingleRoll').value || undefined
+                };
+            } else if (type === 'transfer') {
+                const newClass = document.getElementById('transferSingleClass').value;
+                if (!newClass) { showAlert('Please select a class to transfer to', 'error'); return; }
+                data = {
+                    newClass: newClass,
+                    newSection: document.getElementById('transferSingleSection').value,
+                    reason: document.getElementById('transferReason').value || 'Class Transfer'
+                };
+            } else if (type === 'tc') {
+                data = { reason: document.getElementById('tcReason').value || 'TC Issued' };
+            } else if (type === 'dropout') {
+                data = { reason: document.getElementById('dropoutReason').value || 'Dropped out' };
+            } else if (type === 'passout') {
+                data = { year: document.getElementById('passoutYear').value || new Date().getFullYear().toString() };
+            }
+            
+            try {
+                const response = await authFetch(`${API_BASE}/action/${id}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: type, data })
+                });
+                if (!response) return;
+                const result = await response.json();
+                if (result.success) {
+                    showAlert(result.message || 'Action completed successfully!', 'success');
+                    closeModal('actionModal');
+                    loadStudents();
+                } else {
+                    showAlert(result.message || 'Action failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ BULK PROMOTION ============
+        function showBulkPromotion() {
+            document.getElementById('bulkPromotionModal').style.display = 'flex';
+        }
+
+        async function executeBulkPromotion() {
+            const fromClass = document.getElementById('promoteFromClass').value;
+            const fromSection = document.getElementById('promoteFromSection').value;
+            const toClass = document.getElementById('promoteToClass').value;
+            const toSection = document.getElementById('promoteToSection').value;
+            const batch = document.getElementById('promoteBatch').value.trim();
+            
+            if (!fromClass || !toClass) { 
+                showAlert('Please select both from and to class', 'error'); 
+                return; 
+            }
+            
+            if (fromClass === toClass && fromSection === toSection) {
+                showAlert('From and To class/section cannot be the same', 'error');
+                return;
+            }
+            
+            if (!confirm(`Promote all students from ${fromClass}${fromSection ? ' - '+fromSection : ''} to ${toClass} - ${toSection}?`)) return;
+            
+            try {
+                const response = await authFetch(`${API_BASE}/bulk-promote`, {
+                    method: 'POST',
+                    body: JSON.stringify({ fromClass, fromSection, toClass, toSection, batch })
+                });
+                if (!response) return;
+                const result = await response.json();
+                if (result.success) {
+                    showAlert(result.message || `✅ ${result.promotedCount || 0} students promoted!`, 'success');
+                    closeModal('bulkPromotionModal');
+                    loadStudents();
+                } else {
+                    showAlert(result.message || 'Bulk promotion failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ BATCH TRANSFER ============
+        function showBatchTransfer() {
+            document.getElementById('batchTransferModal').style.display = 'flex';
+        }
+
+        async function executeBatchTransfer() {
+            const fromBatch = document.getElementById('transferFromBatch').value.trim();
+            const toBatch = document.getElementById('transferToBatch').value.trim();
+            const classFilter = document.getElementById('transferClass').value;
+            const sectionFilter = document.getElementById('transferSection').value;
+            
+            if (!fromBatch || !toBatch) { 
+                showAlert('Please enter both batches', 'error'); 
+                return; 
+            }
+            if (fromBatch === toBatch) { 
+                showAlert('Batches must be different', 'error'); 
+                return; 
+            }
+            
+            if (!confirm(`Transfer all students from batch ${fromBatch}${classFilter ? ' - Class '+classFilter : ''} to ${toBatch}?`)) return;
+            
+            try {
+                const response = await authFetch(`${API_BASE}/batch-transfer`, {
+                    method: 'POST',
+                    body: JSON.stringify({ fromBatch, toBatch, class: classFilter, section: sectionFilter })
+                });
+                if (!response) return;
+                const result = await response.json();
+                if (result.success) {
+                    showAlert(result.message || `✅ ${result.transferredCount || 0} students transferred!`, 'success');
+                    closeModal('batchTransferModal');
+                    loadStudents();
+                } else {
+                    showAlert(result.message || 'Batch transfer failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ REGENERATE ROLL NUMBERS ============
+        async function regenerateRollNumbers() {
+            if (!confirm('⚠️ This will regenerate roll numbers for all active students based on class & section. Continue?')) return;
+            
+            try {
+                const response = await authFetch(`${API_BASE}/regenerate-roll`, { method: 'POST' });
+                if (!response) return;
+                const result = await response.json();
+                if (result.success) {
+                    showAlert(result.message || `✅ Roll numbers regenerated for ${result.count || 0} students`, 'success');
+                    loadStudents();
+                } else {
+                    showAlert(result.message || 'Failed to regenerate roll numbers', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ============ LOAD ON START ============
+        document.addEventListener('DOMContentLoaded', loadStudents);
+    </script>
+</body>
+</html>

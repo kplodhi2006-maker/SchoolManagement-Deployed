@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fee Management - TVM School</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 28px; }
+        .header-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+        
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s ease; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a67d8; transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-info { background: #3b82f6; color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; margin: 2px; }
+        .btn-back { background: #6c757d; color: white; }
+        
+        /* Selector Section */
+        .selector-section { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .selector-title { font-size: 18px; margin-bottom: 15px; color: #333; font-weight: 600; }
+        .class-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .class-btn { padding: 10px 20px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .class-btn:hover { background: #cbd5e1; transform: translateY(-2px); }
+        .class-btn.active { background: #667eea; color: white; }
+        .section-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .section-btn { padding: 8px 16px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; }
+        .section-btn.active { background: #10b981; color: white; }
+        .section-btn.all { background: #8b5cf6; color: white; }
+        
+        /* Summary Cards */
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card h3 { font-size: 14px; color: #666; margin-bottom: 10px; }
+        .card .amount { font-size: 28px; font-weight: bold; color: #333; }
+        .card .count { font-size: 24px; font-weight: bold; color: #667eea; }
+        .card.total { border-top: 4px solid #667eea; }
+        .card.collected { border-top: 4px solid #10b981; }
+        .card.pending { border-top: 4px solid #f59e0b; }
+        .card.overdue { border-top: 4px solid #ef4444; }
+        
+        /* Table */
+        .table-container { background: white; border-radius: 15px; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { background: #f8fafc; padding: 15px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px 15px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background: #f8fafc; }
+        
+        /* Status Badges */
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-partial { background: #fed7aa; color: #92400e; }
+        .status-pending { background: #fee2e2; color: #991b1b; }
+        .status-overdue { background: #fecaca; color: #dc2626; }
+        .status-no-record { background: #e2e8f0; color: #475569; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 90%; max-width: 750px; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .modal-header h2 { color: #333; font-size: 22px; }
+        .close-modal { background: none; border: none; font-size: 28px; cursor: pointer; color: #999; }
+        
+        /* Form */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { font-weight: 600; display: block; margin-bottom: 5px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        
+        /* Payment History */
+        .payment-item { background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .payment-amount { font-size: 18px; font-weight: bold; color: #10b981; }
+        .payment-date { color: #666; font-size: 12px; }
+        
+        /* Progress Bar */
+        .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: #10b981; border-radius: 4px; transition: width 0.3s; }
+        
+        /* Receipt */
+        .receipt { background: #fef3c7; padding: 10px; border-radius: 8px; font-family: monospace; margin-top: 15px; }
+        
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .summary-cards { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Fee Management System</h1>
+            <div class="header-buttons">
+                <button class="btn btn-back" onclick="window.location.href='/admin/dashboard'">← Dashboard</button>
+            </div>
+        </div>
+
+        <!-- Class & Section Selector -->
+        <div class="selector-section">
+            <div class="selector-title">📚 Select Class & Section</div>
+            <div class="class-buttons" id="classButtons">
+                <button class="class-btn" data-class="LKG">LKG</button>
+                <button class="class-btn" data-class="UKG">UKG</button>
+                <button class="class-btn" data-class="1">Class 1</button>
+                <button class="class-btn" data-class="2">Class 2</button>
+                <button class="class-btn" data-class="3">Class 3</button>
+                <button class="class-btn" data-class="4">Class 4</button>
+                <button class="class-btn" data-class="5">Class 5</button>
+                <button class="class-btn" data-class="6">Class 6</button>
+                <button class="class-btn" data-class="7">Class 7</button>
+                <button class="class-btn" data-class="8">Class 8</button>
+                <button class="class-btn" data-class="9">Class 9</button>
+                <button class="class-btn" data-class="10">Class 10</button>
+                <button class="class-btn" data-class="11">Class 11</button>
+                <button class="class-btn" data-class="12">Class 12</button>
+            </div>
+            <div class="section-buttons" id="sectionButtons">
+                <button class="section-btn all active" data-section="all">All Sections</button>
+                <button class="section-btn" data-section="A">Section A</button>
+                <button class="section-btn" data-section="B">Section B</button>
+                <button class="section-btn" data-section="C">Section C</button>
+                <button class="section-btn" data-section="D">Section D</button>
+                <button class="section-btn" data-section="E">Section E</button>
+                <button class="section-btn" data-section="F">Section F</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards" id="summaryCards">
+            <div class="card total"><h3>Total Students</h3><div class="count" id="totalStudents">-</div></div>
+            <div class="card total"><h3>Total Fees</h3><div class="amount" id="totalFees">₹0</div></div>
+            <div class="card collected"><h3>Collected</h3><div class="amount" id="totalCollected">₹0</div></div>
+            <div class="card pending"><h3>Pending</h3><div class="amount" id="totalPending">₹0</div></div>
+            <div class="card"><h3>Fully Paid</h3><div class="count" id="fullyPaid">0</div></div>
+            <div class="card"><h3>Partial</h3><div class="count" id="partialPaid">0</div></div>
+            <div class="card pending"><h3>Pending</h3><div class="count" id="pendingCount">0</div></div>
+            <div class="card overdue"><h3>Overdue</h3><div class="count" id="overdueCount">0</div></div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll No</th>
+                        <th>Unique ID</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Total Fees</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="feesTableBody">
+                    <tr><td colspan="10" style="text-align: center;">Select a class to view students</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Initialize Fee Modal -->
+    <div id="initFeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Initialize Fee Record</h2>
+                <button class="close-modal" onclick="closeInitModal()">&times;</button>
+            </div>
+            <div id="initStudentInfo"></div>
+            <form id="initFeeForm" onsubmit="event.preventDefault(); initializeFee();">
+                <input type="hidden" id="initStudentId">
+                <div class="form-group">
+                    <label>Total Fees (₹) *</label>
+                    <input type="number" id="initTotalFees" required placeholder="e.g., 50000">
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Tuition Fees</label><input type="number" id="initTuition" value="0"></div>
+                    <div class="form-group"><label>Admission Fees</label><input type="number" id="initAdmission" value="0"></div>
+                    <div class="form-group"><label>Exam Fees</label><input type="number" id="initExam" value="0"></div>
+                    <div class="form-group"><label>Library Fees</label><input type="number" id="initLibrary" value="0"></div>
+                    <div class="form-group"><label>Sports Fees</label><input type="number" id="initSports" value="0"></div>
+                    <div class="form-group"><label>Transport Fees</label><input type="number" id="initTransport" value="0"></div>
+                </div>
+                <div class="form-group">
+                    <label>Due Date (Optional)</label>
+                    <input type="date" id="initDueDate">
+                </div>
+                <div class="form-group">
+                    <label>Academic Year</label>
+                    <input type="text" id="initAcademicYear" value="2024-2025" placeholder="2024-2025">
+                </div>
+                <div class="form-buttons" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="closeInitModal()">Cancel</button>
+                    <button type="submit" class="btn btn-success">Initialize Fee Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💵 Collect Payment</h2>
+                <button class="close-modal" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div id="paymentStudentInfo"></div>
+            <form id="paymentForm" onsubmit="event.preventDefault(); submitPayment();">
+                <input type="hidden" id="paymentStudentId">
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="paymentAmount" required min="1" step="1">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Payment Mode</label>
+                        <select id="paymentMode">
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="Online Transfer">Online Transfer</option>
+                            <option value="Card">Card</option>
+                            <option value="UPI">UPI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Transaction ID (Optional)</label>
+                        <input type="text" id="transactionId" placeholder="TX123456">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="paymentRemarks" rows="2" placeholder="Any remarks..."></textarea>
+                </div>
+                <div class="form-buttons" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="closePaymentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-success">Submit Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fee Details Modal -->
+    <div id="feeDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 850px;">
+            <div class="modal-header">
+                <h2>📋 Fee Details & Payment History</h2>
+                <button class="close-modal" onclick="closeFeeDetailsModal()">&times;</button>
+            </div>
+            <div id="feeDetailsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/admin/api';
+        let currentClass = null;
+        let currentSection = 'all';
+        let studentsList = [];
+
+        function getAuthToken() { return localStorage.getItem('token'); }
+
+        async function authFetch(url, options = {}) {
+            const token = getAuthToken();
+            if (!token) { window.location.href = '/login'; return null; }
+            const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers };
+            try {
+                const response = await fetch(url, { ...options, headers });
+                if (response.status === 401) { localStorage.removeItem('token'); window.location.href = '/login'; return null; }
+                return response;
+            } catch (error) { console.error('Fetch error:', error); showAlert('Network error!', 'error'); return null; }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.innerHTML = message;
+            alertDiv.style.cssText = 'position:fixed;top:20px;right:20px;padding:15px 20px;border-radius:10px;z-index:1100;background:' + (type === 'success' ? '#10b981' : '#ef4444') + ';color:white;z-index:10000;';
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Class & Section Selection
+        document.querySelectorAll('.class-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentClass = btn.dataset.class;
+                loadStudentsAndFees();
+            });
+        });
+
+        document.querySelectorAll('.section-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSection = btn.dataset.section;
+                loadStudentsAndFees();
+            });
+        });
+
+        async function loadStudentsAndFees() {
+            if (!currentClass) return;
+            
+            // Load students
+            let studentsUrl = `${API_BASE}/students/search?class=${currentClass}`;
+            if (currentSection !== 'all') studentsUrl += `&section=${currentSection}`;
+            
+            const studentsResponse = await authFetch(studentsUrl);
+            if (studentsResponse && studentsResponse.ok) {
+                studentsList = await studentsResponse.json();
+            }
+            
+            // Load fee records
+            let feesUrl = `${API_BASE}/fees?class=${currentClass}`;
+            if (currentSection !== 'all') feesUrl += `&section=${currentSection}`;
+            
+            const feesResponse = await authFetch(feesUrl);
+            let feeRecords = [];
+            if (feesResponse && feesResponse.ok) {
+                feeRecords = await feesResponse.json();
+            }
+            
+            displayStudentFeeTable(studentsList, feeRecords);
+            await loadSummaryFromStudents(feeRecords);
+        }
+
+        function displayStudentFeeTable(students, feeRecords) {
+            const tbody = document.getElementById('feesTableBody');
+            
+            if (!students || students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center;">No students found in this class/section</td></tr>';
+                return;
+            }
+            
+            const feeMap = new Map();
+            feeRecords.forEach(fee => {
+                feeMap.set(fee.studentId, fee);
+            });
+            
+            tbody.innerHTML = '';
+            students.forEach(student => {
+                const feeRecord = feeMap.get(student._id);
+                const hasFeeRecord = !!feeRecord;
+                
+                const totalFees = feeRecord?.totalFees || 0;
+                const totalPaid = feeRecord?.totalPaid || 0;
+                const pendingAmount = feeRecord?.pendingAmount || totalFees;
+                const status = feeRecord?.status || 'No Record';
+                const percentage = totalFees > 0 ? (totalPaid / totalFees * 100) : 0;
+                
+                let statusClass = 'status-no-record';
+                let statusText = '⚡ Not Initialized';
+                if (hasFeeRecord) {
+                    if (status === 'Paid') { statusClass = 'status-paid'; statusText = '✅ Paid'; }
+                    else if (status === 'Partial') { statusClass = 'status-partial'; statusText = '⚠️ Partial'; }
+                    else if (status === 'Overdue') { statusClass = 'status-overdue'; statusText = '🔴 Overdue'; }
+                    else { statusClass = 'status-pending'; statusText = '⏳ Pending'; }
+                }
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${escapeHtml(student.name)}</strong></td>
+                        <td>${student.rollNumber || '-'}</td>
+                        <td><small>${student.uniqueId || '-'}</small></td>
+                        <td>${student.class}</td>
+                        <td>${student.section}</td>
+                        <td>${hasFeeRecord ? `₹${totalFees.toLocaleString()}` : '-'}</td>
+                        <td>${hasFeeRecord ? `₹${totalPaid.toLocaleString()}` : '-'}</td>
+                        <td><strong style="color:${pendingAmount > 0 && hasFeeRecord ? '#ef4444' : '#10b981'}">${hasFeeRecord ? `₹${pendingAmount.toLocaleString()}` : '-'}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            ${!hasFeeRecord ? 
+                                `<button class="btn btn-primary btn-sm" onclick="showInitModal('${student._id}', '${escapeHtml(student.name)}', '${student.class}', '${student.section}')">📋 Initialize</button>` :
+                                `<button class="btn btn-info btn-sm" onclick="viewFeeDetails('${student._id}')">👁️ View</button>
+                                 <button class="btn btn-success btn-sm" onclick="showPaymentModal('${student._id}', '${escapeHtml(student.name)}', ${pendingAmount})">💰 Pay</button>
+                                 <button class="btn btn-warning btn-sm" onclick="editFeeStructure('${student._id}')">✏️ Edit</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function loadSummaryFromStudents(feeRecords) {
+            const totalStudents = studentsList.length;
+            const totalFees = feeRecords.reduce((sum, f) => sum + f.totalFees, 0);
+            const totalCollected = feeRecords.reduce((sum, f) => sum + f.totalPaid, 0);
+            const totalPending = feeRecords.reduce((sum, f) => sum + f.pendingAmount, 0);
+            const fullyPaid = feeRecords.filter(f => f.status === "Paid").length;
+            const partialPaid = feeRecords.filter(f => f.status === "Partial").length;
+            const pending = feeRecords.filter(f => f.status === "Pending").length;
+            const overdue = feeRecords.filter(f => f.status === "Overdue").length;
+            
+            document.getElementById('totalStudents').innerText = totalStudents;
+            document.getElementById('totalFees').innerHTML = `₹${totalFees.toLocaleString()}`;
+            document.getElementById('totalCollected').innerHTML = `₹${totalCollected.toLocaleString()}`;
+            document.getElementById('totalPending').innerHTML = `₹${totalPending.toLocaleString()}`;
+            document.getElementById('fullyPaid').innerText = fullyPaid;
+            document.getElementById('partialPaid').innerText = partialPaid;
+            document.getElementById('pendingCount').innerText = pending;
+            document.getElementById('overdueCount').innerText = overdue;
+        }
+
+        function showInitModal(studentId, studentName, className, section) {
+            document.getElementById('initStudentId').value = studentId;
+            document.getElementById('initStudentInfo').innerHTML = `
+                <div style="background:#e0e7ff; padding:12px; border-radius:8px; margin-bottom:15px;">
+                    <strong>${escapeHtml(studentName)}</strong><br>
+                    Class ${className} - Section ${section}
+                </div>
+            `;
+            document.getElementById('initFeeForm').reset();
+            document.getElementById('initTotalFees').value = '';
+            document.getElementById('initTuition').value = 0;
+            document.getElementById('initAdmission').value = 0;
+            document.getElementById('initExam').value = 0;
+            document.getElementById('initLibrary').value = 0;
+            document.getElementById('initSports').value = 0;
+            document.getElementById('initTransport').value = 0;
+            document.getElementById('initAcademicYear').value = '2024-2025';
+            document.getElementById('initFeeModal').style.display = 'flex';
+        }
+
+        async function initializeFee() {
+            const studentId = document.getElementById('initStudentId').value;
+            const totalFees = parseFloat(document.getElementById('initTotalFees').value);
+            const dueDate = document.getElementById('initDueDate').value;
+            const academicYear = document.getElementById('initAcademicYear').value;
+            
+            if (!totalFees || totalFees <= 0) {
+                showAlert('Please enter valid total fees', 'error');
+                return;
+            }
+            
+            const feesBreakdown = {
+                tuitionFees: parseFloat(document.getElementById('initTuition').value) || 0,
+                admissionFees: parseFloat(document.getElementById('initAdmission').value) || 0,
+                examFees: parseFloat(document.getElementById('initExam').value) || 0,
+                libraryFees: parseFloat(document.getElementById('initLibrary').value) || 0,
+                sportsFees: parseFloat(document.getElementById('initSports').value) || 0,
+                transportFees: parseFloat(document.getElementById('initTransport').value) || 0,
+                otherFees: 0
+            };
+            
+            const response = await authFetch(`${API_BASE}/fees/init`, {
+                method: 'POST',
+                body: JSON.stringify({ studentId, totalFees, feesBreakdown, dueDate: dueDate || null, academicYear })
+            });
+            
+            if (response && response.ok) {
+                showAlert('Fee record initialized successfully!', 'success');
+                closeInitModal();
+                loadStudentsAndFees();
+            } else {
+                const error = await response.json();
+                showAlert(error.message || 'Failed to initialize fee', 'error');
+            }
+        }
+
+        async function viewFeeDetails(studentId) {
+            const response = await authFetch(`${API_BASE}/fees/student/${studentId}`);
+            if (response && response.ok) {
+                const data = await response.json();
+                if (!data.exists) {
+                    showAlert('No fee record found for this student', 'error');
+                    return;
+                }
+                const fee = data.fee;
+                const percentage = fee.totalFees > 0 ? (fee.totalPaid / fee.totalFees * 100) : 0;
+                
+                let paymentsHtml = '<div style="margin-top: 20px;"><h4>💳 Payment History</h4>';
+                if (fee.payments && fee.payments.length > 0) {
+                    [...fee.payments].reverse().forEach(p => {
+                        paymentsHtml += `
+                            <div class="payment-item">
+                                <div>
+                                    <span class="payment-amount">₹${p.amount.toLocaleString()}</span>
+                                    <br><span class="payment-date">${new Date(p.paymentDate).toLocaleString()}</span>
+                                </div>
+                                <div>
+                                    <span class="status-badge status-paid">${p.paymentMode}</span>
+                                    <br><small>${p.receiptNumber || ''}</small>
+                                </div>
+                                <div><small>${p.remarks || ''}</small></div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    paymentsHtml += '<p style="color:#666;">No payments recorded yet</p>';
+                }
+                paymentsHtml += '</div>';
+                
+                document.getElementById('feeDetailsContent').innerHTML = `
+                    <div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">
+                        <h3>${escapeHtml(fee.studentName)}</h3>
+                        <p>Class ${fee.studentClass}-${fee.studentSection} | Roll No: ${fee.rollNumber || '-'} | Unique ID: ${fee.uniqueId || '-'}</p>
+                    </div>
+                    <div class="form-row">
+                        <div><strong>Total Fees:</strong> ₹${(fee.totalFees || 0).toLocaleString()}</div>
+                        <div><strong>Total Paid:</strong> ₹${(fee.totalPaid || 0).toLocaleString()}</div>
+                        <div><strong>Pending:</strong> ₹${(fee.pendingAmount || 0).toLocaleString()}</div>
+                        <div><strong>Discount:</strong> ₹${(fee.discount || 0).toLocaleString()}</div>
+                    </div>
+                    <div class="progress-bar" style="margin:15px 0"><div class="progress-fill" style="width: ${percentage}%"></div></div>
+                    <div><strong>Status:</strong> <span class="status-badge ${fee.status === 'Paid' ? 'status-paid' : (fee.status === 'Partial' ? 'status-partial' : 'status-pending')}">${fee.status}</span></div>
+                    <hr style="margin:15px 0">
+                    <h4>💰 Fee Breakdown</h4>
+                    <div class="form-row">
+                        <div>Tuition: ₹${(fee.feesBreakdown?.tuitionFees || 0).toLocaleString()}</div>
+                        <div>Admission: ₹${(fee.feesBreakdown?.admissionFees || 0).toLocaleString()}</div>
+                        <div>Exam: ₹${(fee.feesBreakdown?.examFees || 0).toLocaleString()}</div>
+                        <div>Library: ₹${(fee.feesBreakdown?.libraryFees || 0).toLocaleString()}</div>
+                        <div>Sports: ₹${(fee.feesBreakdown?.sportsFees || 0).toLocaleString()}</div>
+                        <div>Transport: ₹${(fee.feesBreakdown?.transportFees || 0).toLocaleString()}</div>
+                    </div>
+                    ${paymentsHtml}
+                `;
+                document.getElementById('feeDetailsModal').style.display = 'flex';
+            }
+        }
+
+        function showPaymentModal(studentId, studentName, pendingAmount) {
+            if (pendingAmount <= 0) {
+                showAlert('This student has no pending fees!', 'error');
+                return;
+            }
+            document.getElementById('paymentStudentId').value = studentId;
+            document.getElementById('paymentStudentInfo').innerHTML = `
+                <div style="background:#e0e7ff; padding:12px; border-radius:8px; margin-bottom:15px;">
+                    <strong>${escapeHtml(studentName)}</strong><br>
+                    Pending Amount: <strong style="color:#ef4444;">₹${pendingAmount.toLocaleString()}</strong>
+                </div>
+            `;
+            document.getElementById('paymentAmount').value = pendingAmount;
+            document.getElementById('paymentAmount').max = pendingAmount;
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentAmount').value = pendingAmount;
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        async function submitPayment() {
+            const studentId = document.getElementById('paymentStudentId').value;
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const paymentMode = document.getElementById('paymentMode').value;
+            const transactionId = document.getElementById('transactionId').value;
+            const remarks = document.getElementById('paymentRemarks').value;
+            
+            if (!amount || amount <= 0) {
+                showAlert('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            const response = await authFetch(`${API_BASE}/fees/payment/${studentId}`, {
+                method: 'POST',
+                body: JSON.stringify({ amount, paymentMode, transactionId, remarks })
+            });
+            
+            if (response && response.ok) {
+                const result = await response.json();
+                showAlert(`Payment collected successfully! Receipt: ${result.receiptNumber}`, 'success');
+                closePaymentModal();
+                loadStudentsAndFees();
+            } else {
+                showAlert('Failed to process payment', 'error');
+            }
+        }
+
+        async function editFeeStructure(studentId) {
+            const response = await authFetch(`${API_BASE}/fees/student/${studentId}`);
+            if (response && response.ok) {
+                const data = await response.json();
+                if (!data.exists) {
+                    showAlert('No fee record found', 'error');
+                    return;
+                }
+                const fee = data.fee;
+                const newTotal = prompt('Enter new total fees (₹):', fee.totalFees);
+                if (newTotal && !isNaN(newTotal)) {
+                    const updateResponse = await authFetch(`${API_BASE}/fees/update/${studentId}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ totalFees: parseFloat(newTotal) })
+                    });
+                    if (updateResponse && updateResponse.ok) {
+                        showAlert('Fee structure updated successfully', 'success');
+                        loadStudentsAndFees();
+                    }
+                }
+            }
+        }
+
+        function escapeHtml(str) { 
+            if (!str) return ''; 
+            return str.replace(/[&<>]/g, function(m) { 
+                if (m === '&') return '&amp;'; 
+                if (m === '<') return '&lt;'; 
+                if (m === '>') return '&gt;'; 
+                return m; 
+            }); 
+        }
+
+        function closeInitModal() { document.getElementById('initFeeModal').style.display = 'none'; }
+        function closePaymentModal() { document.getElementById('paymentModal').style.display = 'none'; }
+        function closeFeeDetailsModal() { document.getElementById('feeDetailsModal').style.display = 'none'; }
+
+        // Load default class
+        document.querySelector('.class-btn').click();
+    </script>
+</body>
+</html>

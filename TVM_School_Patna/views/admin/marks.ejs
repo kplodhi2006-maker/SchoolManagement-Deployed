@@ -1,0 +1,135 @@
+<%
+let pageTitle = 'Marks Management';
+let pageSubtitle = 'Enter and manage student marks';
+let currentPage = 'marks';
+%>
+
+<div id="globalAlert" class="alert-message" style="display:none;"></div>
+
+<div class="form-container">
+    <h2 style="margin-bottom: 20px;">📝 Enter Marks</h2>
+    <div class="form-grid">
+        <div class="form-group">
+            <label>Select Class</label>
+            <select id="marksClass">
+                <option value="">Select Class</option>
+                <% for(let i=1; i<=12; i++) { %>
+                    <option value="<%= i %>">Class <%= i %></option>
+                <% } %>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Section</label>
+            <select id="marksSection">
+                <option value="">Select Section</option>
+                <option>A</option><option>B</option><option>C</option><option>D</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Exam Type</label>
+            <select id="marksExamType">
+                <option value="">Select Exam Type</option>
+                <option>Weekly Test</option>
+                <option>Monthly Test</option>
+                <option>Half Yearly</option>
+                <option>Final Exam</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Subject</label>
+            <select id="marksSubject">
+                <option value="">Select Subject</option>
+                <option>Mathematics</option>
+                <option>Science</option>
+                <option>English</option>
+                <option>Hindi</option>
+                <option>Social Studies</option>
+                <option>Sanskrit</option>
+            </select>
+        </div>
+    </div>
+    <button class="btn btn-primary" onclick="loadStudentsForMarks()">Load Students</button>
+</div>
+
+<div id="marksStudentList" style="display: none;">
+    <div class="data-table">
+        <h3 style="padding: 20px;">📋 Student List</h3>
+        <table id="marksTable">
+            <thead>
+                <tr><th>Roll No</th><th>Student Name</th><th>Max Marks</th><th>Obtained Marks</th><th>Action</th></tr>
+            </thead>
+            <tbody id="marksTableBody"></tbody>
+        </table>
+        <div style="padding: 20px; text-align: center;">
+            <button class="btn btn-success" onclick="saveAllMarks()">💾 Save All Marks</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStudents = [];
+    
+    function loadStudentsForMarks() {
+        const className = document.getElementById('marksClass').value;
+        const section = document.getElementById('marksSection').value;
+        const examType = document.getElementById('marksExamType').value;
+        const subject = document.getElementById('marksSubject').value;
+        
+        if(!className || !section || !examType || !subject) {
+            alert('Please select all fields');
+            return;
+        }
+        
+        // Demo students
+        currentStudents = [
+            {rollNo: '01', name: 'Raj Kumar', maxMarks: 100, obtained: 85},
+            {rollNo: '02', name: 'Priya Singh', maxMarks: 100, obtained: 92},
+            {rollNo: '03', name: 'Arjun Verma', maxMarks: 100, obtained: 78},
+            {rollNo: '04', name: 'Neha Gupta', maxMarks: 100, obtained: 88},
+            {rollNo: '05', name: 'Rahul Mehta', maxMarks: 100, obtained: 65}
+        ];
+        
+        renderMarksTable();
+        document.getElementById('marksStudentList').style.display = 'block';
+    }
+    
+    function renderMarksTable() {
+        const tbody = document.getElementById('marksTableBody');
+        tbody.innerHTML = currentStudents.map((s, index) => `
+            <tr>
+                <td>${s.rollNo}</td>
+                <td>${s.name}</td>
+                <td><input type="number" id="maxMarks_${index}" value="${s.maxMarks}" class="form-control" style="width:100px"></td>
+                <td><input type="number" id="obtained_${index}" value="${s.obtained}" class="form-control" style="width:100px"></td>
+                <td>
+                    <span id="percentage_${index}" class="badge-custom ${(s.obtained/s.maxMarks*100) >= 40 ? 'present' : 'absent'}">
+                        ${((s.obtained/s.maxMarks)*100).toFixed(1)}%
+                    </span>
+                 </td>
+             </tr>
+        `).join('');
+        
+        // Add event listeners for real-time percentage calculation
+        for(let i=0; i<currentStudents.length; i++) {
+            document.getElementById(`maxMarks_${i}`).addEventListener('input', () => updatePercentage(i));
+            document.getElementById(`obtained_${i}`).addEventListener('input', () => updatePercentage(i));
+        }
+    }
+    
+    function updatePercentage(index) {
+        const maxMarks = parseFloat(document.getElementById(`maxMarks_${index}`).value) || 0;
+        const obtained = parseFloat(document.getElementById(`obtained_${index}`).value) || 0;
+        const percentage = maxMarks > 0 ? (obtained / maxMarks * 100) : 0;
+        const percentageSpan = document.getElementById(`percentage_${index}`);
+        percentageSpan.innerHTML = `${percentage.toFixed(1)}%`;
+        percentageSpan.className = `badge-custom ${percentage >= 40 ? 'present' : 'absent'}`;
+    }
+    
+    function saveAllMarks() {
+        for(let i=0; i<currentStudents.length; i++) {
+            currentStudents[i].maxMarks = parseFloat(document.getElementById(`maxMarks_${i}`).value);
+            currentStudents[i].obtained = parseFloat(document.getElementById(`obtained_${i}`).value);
+        }
+        alert('All marks saved successfully!');
+    }
+</script>

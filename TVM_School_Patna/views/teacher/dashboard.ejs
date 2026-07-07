@@ -1,0 +1,17 @@
+<!-- views/teacher/dashboard.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <h1>👩‍🏫 Teacher Dashboard</h1>
+        <p>Welcome, <%= user.name %>!</p>
+        <p>Teacher ID: <%= teacher.teacherId %></p>
+        <p>Subject: <%= teacher.subject %></p>
+        <a href="/logout">Logout</a> | <a href="/">Home</a>
+    </div>
+</body>
+</html>

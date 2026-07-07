@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management - TVM School</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 28px; }
+        .header-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+        
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s ease; }
+        .btn-primary { background: #11998e; color: white; }
+        .btn-primary:hover { background: #0e7a6e; transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-info { background: #3b82f6; color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; margin: 2px; }
+        .btn-back { background: #6c757d; color: white; }
+        
+        /* Type Selector */
+        .type-selector { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .type-buttons { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .type-btn { padding: 12px 30px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s; }
+        .type-btn:hover { background: #cbd5e1; }
+        .type-btn.active { background: #11998e; color: white; }
+        
+        /* Class/Section Selector */
+        .selector-section { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: none; }
+        .selector-section.active { display: block; }
+        .selector-title { font-size: 18px; margin-bottom: 15px; color: #333; font-weight: 600; }
+        .class-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .class-btn { padding: 8px 16px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .class-btn:hover { background: #cbd5e1; }
+        .class-btn.active { background: #667eea; color: white; }
+        .section-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .section-btn { padding: 6px 14px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; }
+        .section-btn.active { background: #10b981; color: white; }
+        
+        /* Department Selector for Teachers */
+        .department-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .dept-btn { padding: 8px 16px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; }
+        .dept-btn.active { background: #8b5cf6; color: white; }
+        
+        /* Date Selector */
+        .date-section { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .date-input { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .date-input input { padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        
+        /* Summary Cards */
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; display: none; }
+        .summary-cards.active { display: grid; }
+        .card { background: white; padding: 15px; border-radius: 12px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card h3 { font-size: 12px; color: #666; margin-bottom: 8px; }
+        .card .count { font-size: 28px; font-weight: bold; }
+        .card.present .count { color: #10b981; }
+        .card.absent .count { color: #ef4444; }
+        .card.late .count { color: #f59e0b; }
+        .card.percentage .count { color: #667eea; }
+        
+        /* Table */
+        .table-container { background: white; border-radius: 15px; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: #f8fafc; padding: 15px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px 15px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background: #f8fafc; }
+        
+        /* Status Radio Buttons */
+        .status-radio { display: inline-flex; align-items: center; gap: 8px; margin-right: 15px; }
+        .status-radio input { margin-right: 3px; cursor: pointer; }
+        .status-radio label { cursor: pointer; font-size: 12px; }
+        .present-label { color: #10b981; font-weight: 600; }
+        .absent-label { color: #ef4444; font-weight: 600; }
+        .late-label { color: #f59e0b; font-weight: 600; }
+        .halfday-label { color: #8b5cf6; font-weight: 600; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .modal-header h2 { color: #333; font-size: 22px; }
+        .close-modal { background: none; border: none; font-size: 28px; cursor: pointer; color: #999; }
+        
+        /* Alert */
+        .alert { position: fixed; top: 20px; right: 20px; padding: 15px 20px; border-radius: 10px; z-index: 1100; animation: slideIn 0.3s ease; }
+        .alert.success { background: #10b981; color: white; }
+        .alert.error { background: #ef4444; color: white; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        /* Loading */
+        .loading { text-align: center; padding: 40px; color: #666; }
+        
+        /* Select All Button */
+        .select-all { margin-bottom: 15px; padding: 10px; background: #f8fafc; border-radius: 8px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; }
+        .select-all-btn { padding: 5px 12px; font-size: 12px; }
+        
+        @media (max-width: 768px) { .status-radio { margin-bottom: 5px; } .date-input { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Attendance Management System</h1>
+            <div class="header-buttons">
+                <button class="btn btn-back" onclick="window.location.href='/admin/dashboard'">← Dashboard</button>
+                <button class="btn btn-info" onclick="viewReport()">📊 View Report</button>
+            </div>
+        </div>
+
+        <!-- Attendance Type Selector -->
+        <div class="type-selector">
+            <div class="type-buttons">
+                <button class="type-btn active" data-type="student" onclick="selectType('student')">👨‍🎓 Student Attendance</button>
+                <button class="type-btn" data-type="teacher" onclick="selectType('teacher')">👨‍🏫 Teacher Attendance</button>
+            </div>
+        </div>
+
+        <!-- Student Selector Section -->
+        <div id="studentSelector" class="selector-section active">
+            <div class="selector-title">📚 Select Class & Section</div>
+            <div class="class-buttons" id="studentClassButtons">
+                <button class="class-btn" data-class="LKG">LKG</button>
+                <button class="class-btn" data-class="UKG">UKG</button>
+                <button class="class-btn" data-class="1">Class 1</button>
+                <button class="class-btn" data-class="2">Class 2</button>
+                <button class="class-btn" data-class="3">Class 3</button>
+                <button class="class-btn" data-class="4">Class 4</button>
+                <button class="class-btn" data-class="5">Class 5</button>
+                <button class="class-btn" data-class="6">Class 6</button>
+                <button class="class-btn" data-class="7">Class 7</button>
+                <button class="class-btn" data-class="8">Class 8</button>
+                <button class="class-btn" data-class="9">Class 9</button>
+                <button class="class-btn" data-class="10">Class 10</button>
+                <button class="class-btn" data-class="11">Class 11</button>
+                <button class="class-btn" data-class="12">Class 12</button>
+            </div>
+            <div class="section-buttons" id="studentSectionButtons">
+                <button class="section-btn active" data-section="A">Section A</button>
+                <button class="section-btn" data-section="B">Section B</button>
+                <button class="section-btn" data-section="C">Section C</button>
+                <button class="section-btn" data-section="D">Section D</button>
+                <button class="section-btn" data-section="E">Section E</button>
+                <button class="section-btn" data-section="F">Section F</button>
+            </div>
+        </div>
+
+        <!-- Teacher Selector Section -->
+        <div id="teacherSelector" class="selector-section">
+            <div class="selector-title">🏢 Select Department</div>
+            <div class="department-buttons" id="departmentButtons">
+                <button class="dept-btn active" data-dept="all">All Departments</button>
+                <button class="dept-btn" data-dept="Science">Science</button>
+                <button class="dept-btn" data-dept="Mathematics">Mathematics</button>
+                <button class="dept-btn" data-dept="Languages">Languages</button>
+                <button class="dept-btn" data-dept="Social Studies">Social Studies</button>
+                <button class="dept-btn" data-dept="Computer Science">Computer Science</button>
+                <button class="dept-btn" data-dept="Arts">Arts</button>
+                <button class="dept-btn" data-dept="Physical Education">Physical Education</button>
+            </div>
+        </div>
+
+        <!-- Date Selector -->
+        <div class="date-section">
+            <div class="date-input">
+                <label>Select Date:</label>
+                <input type="date" id="attendanceDate">
+                <button class="btn btn-primary" onclick="loadAttendance()">📋 Load Attendance</button>
+                <button class="btn btn-success" onclick="saveAttendance()">💾 Save Attendance</button>
+                <button class="btn btn-warning" onclick="markAllPresent()">✅ Mark All Present</button>
+                <button class="btn btn-danger" onclick="markAllAbsent()">❌ Mark All Absent</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div id="summaryCards" class="summary-cards">
+            <div class="card present"><h3>✅ Present</h3><div class="count" id="presentCount">0</div></div>
+            <div class="card absent"><h3>❌ Absent</h3><div class="count" id="absentCount">0</div></div>
+            <div class="card late"><h3>⏰ Late</h3><div class="count" id="lateCount">0</div></div>
+            <div class="card"><h3>🕒 Half Day</h3><div class="count" id="halfdayCount">0</div></div>
+            <div class="card percentage"><h3>📊 Attendance %</h3><div class="count" id="attendancePercent">0%</div></div>
+        </div>
+
+        <!-- Students/Teachers Table -->
+        <div class="table-container">
+            <table id="attendanceTable">
+                <thead id="tableHeader">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>ID / Roll No</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <tr><td colspan="5" class="loading">Select class/section and date to load attendance</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 Attendance Report</h2>
+                <button class="close-modal" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div id="reportContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/admin/api';
+        let currentType = 'student';
+        let currentClass = 'LKG';
+        let currentSection = 'A';
+        let currentDept = 'all';
+        let attendanceRecords = [];
+        let loadedStudents = [];
+
+        function getAuthToken() { return localStorage.getItem('token'); }
+
+        async function authFetch(url, options = {}) {
+            const token = getAuthToken();
+            if (!token) { window.location.href = '/login'; return null; }
+            const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers };
+            try {
+                const response = await fetch(url, { ...options, headers });
+                if (response.status === 401) { localStorage.removeItem('token'); window.location.href = '/login'; return null; }
+                return response;
+            } catch (error) { console.error('Fetch error:', error); showAlert('Network error!', 'error'); return null; }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.innerHTML = message;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Set today's date as default
+        document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+
+        // Select attendance type
+        function selectType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === type) btn.classList.add('active');
+            });
+            
+            if (type === 'student') {
+                document.getElementById('studentSelector').classList.add('active');
+                document.getElementById('teacherSelector').classList.remove('active');
+            } else {
+                document.getElementById('studentSelector').classList.remove('active');
+                document.getElementById('teacherSelector').classList.add('active');
+            }
+            
+            // Reset and reload
+            loadAttendance();
+        }
+
+        // Student Class Selection
+        document.querySelectorAll('#studentClassButtons .class-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#studentClassButtons .class-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentClass = btn.dataset.class;
+                loadAttendance();
+            });
+        });
+
+        // Student Section Selection
+        document.querySelectorAll('#studentSectionButtons .section-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#studentSectionButtons .section-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSection = btn.dataset.section;
+                loadAttendance();
+            });
+        });
+
+        // Teacher Department Selection
+        document.querySelectorAll('#departmentButtons .dept-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#departmentButtons .dept-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDept = btn.dataset.dept;
+                loadAttendance();
+            });
+        });
+
+        // Mark All Present
+        function markAllPresent() {
+            attendanceRecords.forEach(record => {
+                record.status = 'Present';
+            });
+            updateStatusUI();
+            updateSummary();
+            showAlert('All marked as Present', 'success');
+        }
+
+        // Mark All Absent
+        function markAllAbsent() {
+            attendanceRecords.forEach(record => {
+                record.status = 'Absent';
+            });
+            updateStatusUI();
+            updateSummary();
+            showAlert('All marked as Absent', 'success');
+        }
+
+        // Update UI after bulk status change
+        function updateStatusUI() {
+            attendanceRecords.forEach(record => {
+                const radio = document.querySelector(`input[name="status_${record.userId}"][value="${record.status}"]`);
+                if (radio) radio.checked = true;
+            });
+        }
+
+        async function loadAttendance() {
+            const date = document.getElementById('attendanceDate').value;
+            if (!date) {
+                showAlert('Please select a date', 'error');
+                return;
+            }
+            
+            document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="5" class="loading">Loading...</td></tr>';
+            
+            if (currentType === 'student') {
+                await loadStudentAttendance(date);
+            } else {
+                await loadTeacherAttendance(date);
+            }
+        }
+
+        async function loadStudentAttendance(date) {
+            // First get students list
+            const studentsResponse = await authFetch(`${API_BASE}/attendance/students?class=${currentClass}&section=${currentSection}`);
+            if (!studentsResponse || !studentsResponse.ok) return;
+            
+            const studentsData = await studentsResponse.json();
+            loadedStudents = studentsData.students || [];
+            
+            // Then get existing attendance
+            const attendanceResponse = await authFetch(`${API_BASE}/attendance/date/${date}/Student/${currentClass}/${currentSection}`);
+            
+            let existingRecords = {};
+            if (attendanceResponse && attendanceResponse.ok) {
+                const attData = await attendanceResponse.json();
+                if (attData.exists && attData.attendance.records) {
+                    attData.attendance.records.forEach(record => {
+                        existingRecords[record.userId] = record;
+                    });
+                }
+            }
+            
+            // Prepare attendance records - DEFAULT IS "ABSENT"
+            attendanceRecords = loadedStudents.map((student, index) => {
+                const existing = existingRecords[student._id];
+                return {
+                    userId: student._id,
+                    name: student.name,
+                    uniqueId: student.uniqueId,
+                    rollNumber: student.rollNumber,
+                    status: existing?.status || 'Absent',  // DEFAULT: ABSENT
+                    remarks: existing?.remarks || ''
+                };
+            });
+            
+            displayAttendanceTable(loadedStudents, attendanceRecords);
+            updateSummary();
+        }
+
+        async function loadTeacherAttendance(date) {
+            // Get teachers list
+            let url = `${API_BASE}/attendance/teachers`;
+            if (currentDept !== 'all') url += `?department=${currentDept}`;
+            
+            const teachersResponse = await authFetch(url);
+            if (!teachersResponse || !teachersResponse.ok) return;
+            
+            const teachersData = await teachersResponse.json();
+            loadedStudents = teachersData.teachers || [];
+            
+            // Get existing attendance
+            const attendanceResponse = await authFetch(`${API_BASE}/attendance/date/${date}/Teacher/all/all`);
+            
+            let existingRecords = {};
+            if (attendanceResponse && attendanceResponse.ok) {
+                const attData = await attendanceResponse.json();
+                if (attData.exists && attData.attendance.records) {
+                    attData.attendance.records.forEach(record => {
+                        existingRecords[record.userId] = record;
+                    });
+                }
+            }
+            
+            // Prepare attendance records - DEFAULT IS "ABSENT"
+            attendanceRecords = loadedStudents.map((teacher, index) => {
+                const existing = existingRecords[teacher._id];
+                return {
+                    userId: teacher._id,
+                    name: teacher.name,
+                    uniqueId: teacher.uniqueId,
+                    employeeId: teacher.employeeId,
+                    status: existing?.status || 'Absent',  // DEFAULT: ABSENT
+                    remarks: existing?.remarks || ''
+                };
+            });
+            
+            displayTeacherTable(loadedStudents, attendanceRecords);
+            updateSummary();
+        }
+
+        function displayAttendanceTable(students, records) {
+            const tbody = document.getElementById('attendanceTableBody');
+            document.getElementById('tableHeader').innerHTML = `
+                <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Roll No / Unique ID</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            `;
+            
+            if (!students || students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">No students found in this class/section</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            students.forEach((student, index) => {
+                const record = records[index];
+                const status = record?.status || 'Absent';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${escapeHtml(student.name)}</strong></td>
+                        <td>${student.rollNumber || student.uniqueId || '-'}</td>
+                        <td>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${student._id}" value="Present" ${status === 'Present' ? 'checked' : ''} onchange="updateStatus('${student._id}', 'Present')">
+                                <label class="present-label">Present</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${student._id}" value="Absent" ${status === 'Absent' ? 'checked' : ''} onchange="updateStatus('${student._id}', 'Absent')">
+                                <label class="absent-label">Absent</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${student._id}" value="Late" ${status === 'Late' ? 'checked' : ''} onchange="updateStatus('${student._id}', 'Late')">
+                                <label class="late-label">Late</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${student._id}" value="Half Day" ${status === 'Half Day' ? 'checked' : ''} onchange="updateStatus('${student._id}', 'Half Day')">
+                                <label class="halfday-label">Half Day</label>
+                            </div>
+                        </td>
+                        <td><input type="text" class="remark-input" data-id="${student._id}" value="${escapeHtml(record?.remarks || '')}" placeholder="Optional remark" style="width: 100%; padding: 5px; border: 1px solid #e2e8f0; border-radius: 5px;"></td>
+                    </tr>
+                `;
+            });
+            
+            // Add remark change listeners
+            document.querySelectorAll('.remark-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const userId = e.target.dataset.id;
+                    const remark = e.target.value;
+                    const record = attendanceRecords.find(r => r.userId === userId);
+                    if (record) record.remarks = remark;
+                });
+            });
+        }
+
+        function displayTeacherTable(teachers, records) {
+            const tbody = document.getElementById('attendanceTableBody');
+            document.getElementById('tableHeader').innerHTML = `
+                <tr>
+                    <th>#</th>
+                    <th>Teacher Name</th>
+                    <th>Employee ID / Unique ID</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            `;
+            
+            if (!teachers || teachers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">No teachers found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            teachers.forEach((teacher, index) => {
+                const record = records[index];
+                const status = record?.status || 'Absent';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${escapeHtml(teacher.name)}</strong></td>
+                        <td>${teacher.employeeId || teacher.uniqueId || '-'}</td>
+                        <td>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${teacher._id}" value="Present" ${status === 'Present' ? 'checked' : ''} onchange="updateStatus('${teacher._id}', 'Present')">
+                                <label class="present-label">Present</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${teacher._id}" value="Absent" ${status === 'Absent' ? 'checked' : ''} onchange="updateStatus('${teacher._id}', 'Absent')">
+                                <label class="absent-label">Absent</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${teacher._id}" value="Late" ${status === 'Late' ? 'checked' : ''} onchange="updateStatus('${teacher._id}', 'Late')">
+                                <label class="late-label">Late</label>
+                            </div>
+                            <div class="status-radio">
+                                <input type="radio" name="status_${teacher._id}" value="Half Day" ${status === 'Half Day' ? 'checked' : ''} onchange="updateStatus('${teacher._id}', 'Half Day')">
+                                <label class="halfday-label">Half Day</label>
+                            </div>
+                        </td>
+                        <td><input type="text" class="remark-input" data-id="${teacher._id}" value="${escapeHtml(record?.remarks || '')}" placeholder="Optional remark" style="width: 100%; padding: 5px; border: 1px solid #e2e8f0; border-radius: 5px;"></td>
+                    </tr>
+                `;
+            });
+            
+            document.querySelectorAll('.remark-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const userId = e.target.dataset.id;
+                    const remark = e.target.value;
+                    const record = attendanceRecords.find(r => r.userId === userId);
+                    if (record) record.remarks = remark;
+                });
+            });
+        }
+
+        function updateStatus(userId, status) {
+            const record = attendanceRecords.find(r => r.userId === userId);
+            if (record) {
+                record.status = status;
+                updateSummary();
+            }
+        }
+
+        function updateSummary() {
+            const present = attendanceRecords.filter(r => r.status === 'Present').length;
+            const absent = attendanceRecords.filter(r => r.status === 'Absent').length;
+            const late = attendanceRecords.filter(r => r.status === 'Late').length;
+            const halfday = attendanceRecords.filter(r => r.status === 'Half Day').length;
+            const total = attendanceRecords.length;
+            // Weighted percentage: Present=1, Late=0.5, Half Day=0.5, Absent=0
+            const weightedPresent = present + (late * 0.5) + (halfday * 0.5);
+            const percentage = total > 0 ? (weightedPresent / total * 100).toFixed(1) : 0;
+            
+            document.getElementById('presentCount').innerText = present;
+            document.getElementById('absentCount').innerText = absent;
+            document.getElementById('lateCount').innerText = late;
+            document.getElementById('halfdayCount').innerText = halfday;
+            document.getElementById('attendancePercent').innerText = `${percentage}%`;
+            document.getElementById('summaryCards').classList.add('active');
+        }
+
+        async function saveAttendance() {
+            const date = document.getElementById('attendanceDate').value;
+            
+            if (currentType === 'student') {
+                const records = attendanceRecords.map(r => ({
+                    userId: r.userId,
+                    name: r.name,
+                    uniqueId: r.uniqueId,
+                    status: r.status,
+                    remarks: r.remarks
+                }));
+                
+                const response = await authFetch(`${API_BASE}/attendance/student/mark`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        date: date,
+                        class: currentClass,
+                        section: currentSection,
+                        records: records
+                    })
+                });
+                
+                if (response && response.ok) {
+                    showAlert('Student attendance saved successfully!', 'success');
+                } else {
+                    showAlert('Failed to save attendance', 'error');
+                }
+            } else {
+                const records = attendanceRecords.map(r => ({
+                    userId: r.userId,
+                    name: r.name,
+                    uniqueId: r.uniqueId,
+                    status: r.status,
+                    remarks: r.remarks
+                }));
+                
+                const response = await authFetch(`${API_BASE}/attendance/teacher/mark`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        date: date,
+                        department: currentDept === 'all' ? '' : currentDept,
+                        records: records
+                    })
+                });
+                
+                if (response && response.ok) {
+                    showAlert('Teacher attendance saved successfully!', 'success');
+                } else {
+                    showAlert('Failed to save attendance', 'error');
+                }
+            }
+        }
+
+        async function viewReport() {
+            const date = document.getElementById('attendanceDate').value;
+            const type = currentType;
+            
+            let html = `<div style="padding: 10px;">
+                <h3>Attendance Report for ${date}</h3>
+                <p><strong>Type:</strong> ${type === 'student' ? 'Student' : 'Teacher'}</p>
+                <hr>
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr><th>#</th><th>Name</th><th>ID</th><th>Status</th><th>Remarks</th></tr>
+                    </thead>
+                    <tbody>`;
+            
+            attendanceRecords.forEach((record, index) => {
+                let statusClass = '';
+                if (record.status === 'Present') statusClass = 'style="color:#10b981;font-weight:bold"';
+                else if (record.status === 'Absent') statusClass = 'style="color:#ef4444;font-weight:bold"';
+                else if (record.status === 'Late') statusClass = 'style="color:#f59e0b;font-weight:bold"';
+                else statusClass = 'style="color:#8b5cf6;font-weight:bold"';
+                
+                html += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(record.name)}</td>
+                    <td>${record.rollNumber || record.employeeId || record.uniqueId || '-'}</td>
+                    <td ${statusClass}>${record.status}</td>
+                    <td>${record.remarks || '-'}</td>
+                </tr>`;
+            });
+            
+            html += `</tbody></table></div>`;
+            
+            document.getElementById('reportContent').innerHTML = html;
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Load default attendance
+        loadAttendance();
+    </script>
+</body>
+</html>

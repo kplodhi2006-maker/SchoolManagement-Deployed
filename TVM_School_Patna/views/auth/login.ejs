@@ -1,0 +1,227 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - TVM School Management System</title>
+  <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <div class="container">
+        <h2>🏫 TVM School Patna</h2>
+        <div class="subtitle">School Management System</div>
+        <div class="demo-box">
+            <strong>📌 Demo Credentials:</strong><br>
+            👑 Admin: kp123 / rid123
+        </div>
+        <div class="input-group">
+            <label>Unique ID</label>
+            <input type="text" id="uniqueId" placeholder="Enter Unique ID" value="kp123">
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter Password" value="rid123">
+        </div>
+        <div class="input-group">
+            <label>Role</label>
+            <select id="role">
+                <option value="admin">Admin</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+            </select>
+        </div>
+        <div class="forgot-password">
+            <a onclick="openForgotPasswordModal()">Forgot Password?</a>
+        </div>
+        <button onclick="handleLogin()">Login</button>
+        <div id="message" class="message"></div>
+    </div>
+
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔐 Reset Password</h3>
+                <button class="close-modal" onclick="closeForgotModal()">&times;</button>
+            </div>
+
+            <div id="forgotStep1">
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="resetEmail" placeholder="Enter your registered email">
+                </div>
+                <div class="input-group">
+                    <label>Unique ID</label>
+                    <input type="text" id="resetUniqueId" placeholder="Enter your Unique ID">
+                </div>
+                <div class="input-group">
+                    <label>Role</label>
+                    <select id="resetRole">
+                        <option value="admin">Admin</option>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+
+                </div>
+                <button onclick="sendOTP()">Send OTP</button>
+            </div>
+            <div id="forgotStep2" style="display:none;">
+                <div class="input-group">
+                    <label>OTP</label>
+                    <input type="text" id="otpCode" placeholder="Enter 6-digit OTP">
+                </div>
+                <div class="input-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                </div>
+
+                <button onclick="resetPassword()">Reset Password</button>
+                <div class="forgot-password" style="text-align:center; margin-top:15px;">
+                    <a onclick="resendOTP()">Resend OTP</a>
+                </div>
+            </div>
+            <div id="forgotMessage" class="message" style="margin-top:15px;"></div>
+        </div>
+    </div>
+
+
+    <script>
+        let resetData = { email: null, uniqueId: null, role: null };
+        async function handleLogin() {
+            const uniqueId = document.getElementById('uniqueId').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('role').value;
+            const messageDiv = document.getElementById('message');
+            if (!uniqueId || !password) {
+                showMessage(messageDiv, 'Please fill all fields', 'error');
+                return;
+            }
+            try {
+                showMessage(messageDiv, 'Logging in...', 'success');
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uniqueId, password, role })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Login failed');
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showMessage(messageDiv, 'Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        if (role === 'admin') window.location.href = '/admin/admin';
+                        else if (role === 'teacher') window.location.href = '/teacher/dashboard';
+                        // else window.location.href = '/student';
+                        else window.location.href ='/student/dashboard?token=' + data.token;
+                    }, 1000);
+                }
+            } catch (error) {
+                showMessage(messageDiv, error.message, 'error');
+            }
+        }
+        function showMessage(element, msg, type) {
+            element.textContent = msg;
+            element.className = `message ${type}`;
+            setTimeout(() => { if (element.id !== 'forgotMessage') element.style.display = 'none'; }, 3000);
+
+        }
+        function openForgotPasswordModal() {
+            document.getElementById('forgotModal').classList.add('active');
+            document.getElementById('forgotStep1').style.display = 'block';
+            document.getElementById('forgotStep2').style.display = 'none';
+            document.getElementById('resetEmail').value = '';
+            document.getElementById('resetUniqueId').value = '';
+            const msgDiv = document.getElementById('forgotMessage');
+            msgDiv.style.display = 'none';
+            resetData = { email: null, uniqueId: null, role: null };
+        }
+
+        function closeForgotModal() { document.getElementById('forgotModal').classList.remove('active'); }
+        async function sendOTP() {
+            const email = document.getElementById('resetEmail').value.trim();
+            const uniqueId = document.getElementById('resetUniqueId').value.trim();
+            const role = document.getElementById('resetRole').value;
+            const msgDiv = document.getElementById('forgotMessage');
+            if (!email || !uniqueId) {
+                showMessage(msgDiv, 'Please enter email and unique ID', 'error');
+                return;
+            }
+            try {
+                showMessage(msgDiv, 'Sending OTP...', 'success');
+                const response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, uniqueId, role })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to send OTP');
+                resetData = { email, uniqueId, role };
+                showMessage(msgDiv, 'OTP sent to your email!', 'success');
+                document.getElementById('forgotStep1').style.display = 'none';
+                document.getElementById('forgotStep2').style.display = 'block';
+                setTimeout(() => msgDiv.style.display = 'none', 2000);
+            } catch (error) {
+                showMessage(msgDiv, error.message, 'error');
+            }
+        }
+        async function resendOTP() {
+            if (!resetData.email || !resetData.uniqueId || !resetData.role) return;
+            const msgDiv = document.getElementById('forgotMessage');
+            try {
+                showMessage(msgDiv, 'Resending OTP...', 'success');
+                const response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(resetData)
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+                showMessage(msgDiv, 'OTP resent!', 'success');
+            } catch (error) {
+                showMessage(msgDiv, error.message, 'error');
+            }
+        }
+
+        async function resetPassword() {
+            const otp = document.getElementById('otpCode').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const msgDiv = document.getElementById('forgotMessage');
+            if (!otp || !newPassword || !confirmPassword) {
+                showMessage(msgDiv, 'Please fill all fields', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showMessage(msgDiv, 'Passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                showMessage(msgDiv, 'Resetting password...', 'success');
+                const response = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...resetData, otp, newPassword })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+                showMessage(msgDiv, 'Password reset successful! You can now login.', 'success');
+                setTimeout(() => {
+                    closeForgotModal();
+                    document.getElementById('uniqueId').value = resetData.uniqueId;
+                    document.getElementById('role').value = resetData.role;
+                    document.getElementById('password').value = '';
+                }, 2000);
+            } catch (error) {
+                showMessage(msgDiv, error.message, 'error');
+            }
+        }
+        document.getElementById('password').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(); });
+        document.getElementById('forgotModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeForgotModal(); });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,38 @@
+<div class="stats-grid">
+    <div class="stat-card"><h3>Total Students</h3><div class="number" id="totalStudents">0</div></div>
+    <div class="stat-card"><h3>Total Teachers</h3><div class="number" id="totalTeachers">0</div></div>
+    <div class="stat-card"><h3>Total Classes</h3><div class="number" id="totalClasses">0</div></div>
+    <div class="stat-card"><h3>Total Subjects</h3><div class="number" id="totalSubjects">0</div></div>
+    <div class="stat-card"><h3>Today's Attendance</h3><div class="number" id="todayAttendance">0%</div></div>
+    <div class="stat-card"><h3>Monthly Fees</h3><div class="number" id="monthlyFees">₹0</div></div>
+</div>
+
+<div class="data-table">
+    <h3>Recent Students</h3>
+    <table><thead><tr><th>Unique ID</th><th>Name</th><th>Class</th><th>Roll No</th></tr></thead><tbody id="recentStudents"></tbody></table>
+</div>
+
+<script>
+async function loadDashboard() {
+    const response = await authFetch('/admin/api/dashboard/stats');
+    if(response && response.ok){
+        const data = await response.json();
+        document.getElementById('totalStudents').innerText = data.totalStudents;
+        document.getElementById('totalTeachers').innerText = data.totalTeachers;
+        document.getElementById('totalClasses').innerText = data.totalClasses;
+        document.getElementById('totalSubjects').innerText = data.totalSubjects;
+        document.getElementById('todayAttendance').innerText = data.todayAttendance;
+        document.getElementById('monthlyFees').innerText = '₹' + data.monthlyFees;
+    }
+    const recentRes = await authFetch('/admin/api/dashboard/recent');
+    if(recentRes && recentRes.ok){
+        const data = await recentRes.json();
+        const tbody = document.getElementById('recentStudents');
+        tbody.innerHTML = '';
+        data.recentStudents.forEach(s => {
+            tbody.innerHTML += `<tr><td>${s.uniqueId}</td><td>${s.name}</td><td>${s.class}</td><td>${s.rollNumber}</td></tr>`;
+        });
+    }
+}
+loadDashboard();
+</script>

@@ -1,0 +1,168 @@
+<div class="form-container">
+    <h3>Configure Timetable</h3>
+    <div class="form-grid">
+        <select id="timetableClass" onchange="loadTimetable()">
+            <option value="">Select Class</option>
+            <option value="LKG">LKG</option><option value="UKG">UKG</option>
+            <% for(let i=1; i<=12; i++){ %><option value="<%= i %>">Class <%= i %></option><% } %>
+        </select>
+        <select id="timetableSection" onchange="loadTimetable()">
+            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+        </select>
+        <select id="timetableDay" onchange="loadTimetable()">
+            <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
+        </select>
+        <input type="text" id="academicYear" placeholder="Academic Year (e.g., 2024-25)" value="2024-25">
+    </div>
+    
+    <div id="periodsContainer" style="margin-top:20px;"></div>
+    <button class="btn btn-primary" onclick="saveTimetable()">Save Timetable</button>
+</div>
+
+<div class="data-table">
+    <h3>Timetable View</h3>
+    <div id="timetableView"></div>
+</div>
+
+<script>
+let periods = [];
+
+function loadTimetable() {
+    const className = document.getElementById('timetableClass').value;
+    const section = document.getElementById('timetableSection').value;
+    const day = document.getElementById('timetableDay').value;
+    const academicYear = document.getElementById('academicYear').value;
+    
+    if(!className) return;
+    
+    // Load existing timetable
+    authFetch(`/admin/api/timetable?class=${className}&section=${section}&academicYear=${academicYear}`)
+        .then(res => res && res.json())
+        .then(data => {
+            if(data && data[day] && data[day].periods){
+                periods = data[day].periods;
+            } else {
+                // Default 8 periods
+                periods = [];
+                for(let i=1; i<=8; i++){
+                    periods.push({
+                        periodNo: i,
+                        startTime: i===1 ? '09:00 AM' : `${8+i}:00 AM`,
+                        endTime: i===1 ? '10:00 AM' : `${9+i}:00 AM`,
+                        subject: '',
+                        teacherName: '',
+                        roomNo: ''
+                    });
+                }
+            }
+            renderPeriods();
+        });
+    
+    // Load all days view
+    loadFullTimetable();
+}
+
+function renderPeriods() {
+    let html = '<h4>Period Details</h4><div class="periods-grid">';
+    periods.forEach((period, index) => {
+        html += `
+            <div class="period-card" style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:8px;">
+                <h5>Period ${period.periodNo}</h5>
+                <div class="form-grid">
+                    <div class="form-group"><label>Start Time</label><input type="text" value="${period.startTime}" id="start_${index}"></div>
+                    <div class="form-group"><label>End Time</label><input type="text" value="${period.endTime}" id="end_${index}"></div>
+                    <div class="form-group"><label>Subject</label><input type="text" value="${period.subject}" id="subject_${index}" list="subjectsList"></div>
+                    <div class="form-group"><label>Teacher</label><input type="text" value="${period.teacherName}" id="teacher_${index}" list="teachersList"></div>
+                    <div class="form-group"><label>Room No</label><input type="text" value="${period.roomNo || ''}" id="room_${index}"></div>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    document.getElementById('periodsContainer').innerHTML = html;
+    
+    // Load subjects and teachers for datalist
+    loadSubjectsAndTeachers();
+}
+
+async function loadSubjectsAndTeachers() {
+    const subjectsRes = await authFetch('/admin/api/subjects');
+    if(subjectsRes && subjectsRes.ok){
+        const subjects = await subjectsRes.json();
+        let datalist = '<datalist id="subjectsList">';
+        subjects.forEach(s => { datalist += `<option value="${s.name}">`; });
+        datalist += '</datalist>';
+        document.body.insertAdjacentHTML('beforeend', datalist);
+    }
+    
+    const teachersRes = await authFetch('/admin/api/teachers');
+    if(teachersRes && teachersRes.ok){
+        const teachers = await teachersRes.json();
+        let datalist = '<datalist id="teachersList">';
+        teachers.forEach(t => { datalist += `<option value="${t.name} (${t.subject})">`; });
+        datalist += '</datalist>';
+        document.body.insertAdjacentHTML('beforeend', datalist);
+    }
+}
+
+async function saveTimetable() {
+    const className = document.getElementById('timetableClass').value;
+    const section = document.getElementById('timetableSection').value;
+    const day = document.getElementById('timetableDay').value;
+    const academicYear = document.getElementById('academicYear').value;
+    
+    const updatedPeriods = [];
+    for(let i=0; i<periods.length; i++){
+        updatedPeriods.push({
+            periodNo: periods[i].periodNo,
+            startTime: document.getElementById(`start_${i}`).value,
+            endTime: document.getElementById(`end_${i}`).value,
+            subject: document.getElementById(`subject_${i}`).value,
+            teacherName: document.getElementById(`teacher_${i}`).value,
+            roomNo: document.getElementById(`room_${i}`).value
+        });
+    }
+    
+    const response = await authFetch('/admin/api/timetable/add', {
+        method: 'POST',
+        body: JSON.stringify({ class: className, section, day, periods: updatedPeriods, academicYear })
+    });
+    
+    if(response && response.ok){
+        showAlert('Timetable saved!', 'success');
+        loadFullTimetable();
+    }
+}
+
+async function loadFullTimetable() {
+    const className = document.getElementById('timetableClass').value;
+    const section = document.getElementById('timetableSection').value;
+    const academicYear = document.getElementById('academicYear').value;
+    
+    if(!className) return;
+    
+    const response = await authFetch(`/admin/api/timetable?class=${className}&section=${section}&academicYear=${academicYear}`);
+    if(response && response.ok){
+        const data = await response.json();
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        
+        let html = '<table class="data-table"><thead><tr><th>Day/Period</th>';
+        for(let i=1; i<=8; i++) html += `<th>Period ${i}</th>`;
+        html += '</tr></thead><tbody>';
+        
+        for(const day of days){
+            html += `<tr><td><strong>${day}</strong></td>`;
+            const timetable = data[day];
+            for(let i=1; i<=8; i++){
+                const period = timetable?.periods?.find(p => p.periodNo === i);
+                html += `<td>${period ? `<strong>${period.subject}</strong><br><small>${period.teacherName || ''}<br>${period.startTime}-${period.endTime}</small>` : '-'}</td>`;
+            }
+            html += '</tr>';
+        }
+        html += '</tbody></table>';
+        document.getElementById('timetableView').innerHTML = html;
+    }
+}
+</script>

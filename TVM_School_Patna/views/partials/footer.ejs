@@ -1,0 +1,66 @@
+<!-- views/partials/footer.ejs -->
+ <link rel="stylesheet" href="/css/Partials/footer.css">
+<footer>
+    <div class="footer-container">
+        
+        <!-- Column 1: School Info -->
+        <div class="footer-section">
+            <h3>TVM School Patna</h3>
+            <p>Empowering minds and shaping futures with quality education since 1995. Committed to excellence in learning and character development.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        
+        <!-- Column 2: Quick Links -->
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul class="quick-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/about">About Us</a></li>
+                <li><a href="/academics">Academics</a></li>
+                <li><a href="/admissions">Admissions</a></li>
+                <li><a href="/gallery">Gallery</a></li>
+                <li><a href="/contact">Contact Us</a></li>
+            </ul>
+        </div>
+        
+        <!-- Column 3: Contact Info -->
+        <div class="footer-section">
+            <h3>Contact Us</h3>
+            <ul class="contact-info">
+                <li><i class="fas fa-map-marker-alt"></i> TVM School Campus, Frazer Road, Patna - 800001, Bihar</li>
+                <li><i class="fas fa-phone"></i> +91 612 1234567, +91 9876543210</li>
+                <li><i class="fas fa-envelope"></i> info@tvmschoolpatna.edu.in</li>
+                <li><i class="fas fa-clock"></i> Mon-Fri: 8:00 AM - 4:00 PM</li>
+            </ul>
+        </div>
+        
+        <!-- Column 4: Newsletter -->
+        <div class="footer-section">
+            <h3>Stay Updated</h3>
+            <p>Subscribe to our newsletter for latest updates and announcements.</p>
+            <form class="newsletter-form" action="/subscribe" method="POST">
+                <input type="email" name="email" placeholder="Enter your email" required>
+                <button type="submit">Subscribe</button>
+            </form>
+        </div>
+        
+    </div>
+    
+    <!-- Footer Bottom -->
+    <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> TVM School Patna. All rights reserved. | Designed with ❤️ for better education</p>
+        <p>
+            <a href="/privacy-policy">Privacy Policy</a> | 
+            <a href="/terms">Terms & Conditions</a> | 
+            <a href="/sitemap">Sitemap</a>
+        </p>
+    </div>
+</footer>
+
+<!-- Footer CSS Link -->
+<link rel="stylesheet" href="/css/footer.css">
